@@ -1,0 +1,18 @@
+services:
+  traefik:
+    image: traefik:latest
+    container_name: traefik
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "127.0.0.1:8080:8080"  # dashboard, localhost only
+    volumes:
+      - /Users/multifinger/.docker/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik.yml:/traefik.yml:ro
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
