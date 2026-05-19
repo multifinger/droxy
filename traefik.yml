@@ -13,6 +13,9 @@ entryPoints:
   websecure:
     address: ":443"
 
+serversTransport:
+  insecureSkipVerify: true
+
 providers:
   docker:
     exposedByDefault: false
