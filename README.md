@@ -42,7 +42,34 @@ networks:
 
 Replace `myproject` with a unique name and `myproject.my` with the desired domain. Traefik picks up the container automatically — no changes to this repo required.
 
-> **TLS:** Traefik uses a built-in self-signed certificate. Browsers will show a security warning on first visit — add a permanent exception to proceed.
+## Trusted local HTTPS (Linux and macOS)
+
+1. Install [mkcert](https://github.com/FiloSottile/mkcert#installation) (`brew install mkcert` on macOS, or `sudo apt install mkcert` on Debian/Ubuntu). Run the script as your regular user:
+
+   ```bash
+   ./renew-local-tls.sh myproject.my
+   ```
+
+2. For one-time Traefik setup, copy `traefik.yml` to `~/.config/droxy-local/traefik.yml`. Add the file provider under the existing `providers:` key, alongside `docker:`:
+
+   ```yaml
+   file:
+     directory: /dynamic
+     watch: true
+   ```
+
+3. Add these mounts to `docker-compose.override.yml` and run `docker compose up -d`:
+
+   ```yaml
+   services:
+     traefik:
+       volumes:
+         - "${HOME}/.config/droxy-local/traefik.yml:/traefik.yml:ro"
+         - "${HOME}/.config/droxy-local/dynamic:/dynamic:ro"
+         - "${HOME}/.config/droxy-local/certs:/certs:ro"
+   ```
+
+The script installs the local mkcert CA and issues a certificate for the domain and its first-level subdomains. To renew it or add another domain, rerun the script with that domain. Traefik reloads the certificate automatically.
 
 ## Dashboard
 
